@@ -215,6 +215,8 @@
     <button data-add="keys">⏯ Piano keys</button>
     <button data-add="counter">🔢 Tape counter</button>
     <button data-add="fader">🎚 Volume faders</button>
+    <button data-add="switch">🔀 Switch pair</button>
+    <button data-add="power">🔴 Power light</button>
     <button id="delBtn">🗑 Delete zone</button>
     <button id="saveLayoutBtn">⬇ Save layout</button>
     <button id="loadLayoutBtn">⬆ Load layout</button>
@@ -264,7 +266,7 @@ const $ = id => document.getElementById(id);
 let SCALE = 1;
 const S = { buf: null, A: null, ac: null, src: null, gain: null, playing: false, offset: 0, startAt: 0, token: 0, exporting: false, recDest: null };
 let IMG = null, BG = null, GRAIN = null, bgId = 0;
-const PRESET = {"zones": [{"type": "lcd", "p": [[658.0, 255.0], [1260.2, 255.0], [658.0, 352.4]], "cols": 20, "style": "amber", "bgAlpha": 1, "line2": "alternate"}, {"type": "leds", "ch": "L", "p": [[312.7, 373.6], [427.8, 373.6]], "n": 7, "size": 5, "color": "red", "dim": false}, {"type": "leds", "ch": "R", "p": [[1488.6, 373.6], [1604.6, 373.6]], "n": 7, "size": 5, "color": "red", "dim": false}, {"type": "needle", "ch": "L", "p": [[862.6, 493.1], [821.0, 449.7], [904.2, 449.7], [793.5, 418.7], [929.9, 496.7]], "color": "#141414", "width": 2.5, "clip": true, "cover": false}, {"type": "needle", "ch": "R", "p": [[1053.8, 493.1], [1012.3, 449.7], [1095.5, 449.7], [984.8, 418.7], [1122.9, 496.7]], "color": "#141414", "width": 2.5, "clip": true, "cover": false}, {"type": "eq", "p": [[819.2, 548.0], [1097.3, 548.0], [819.2, 650.7]], "bands": 10, "rows": 10, "color": "vu", "dim": false}, {"type": "speaker", "p": [[412.8, 726.0], [594.3, 726.0]], "amt": 1.5}, {"type": "speaker", "p": [[1501.9, 726.0], [1683.3, 726.0]], "amt": 1.5}, {"type": "tape", "p": [[756.1, 769.4], [850.2, 769.4], [707.1, 709.6], [897.3, 810.6]], "shell": "smoke", "label": "cream", "glass": 1, "spin": true}, {"type": "keys", "p": [[683.2, 902.2], [927.0, 902.2], [683.2, 954.6]], "n": 6, "play": 2, "pause": 6, "depth": 6}, {"type": "counter", "p": [[1154.5, 635], [1198, 635], [1154.5, 651.3]], "digits": 3, "mode": "seconds", "start": 0}, {"type": "fader", "p": [[685.1, 581.5], [706.2, 650.4], [741.3, 581.5]], "drag": true}]};
+const PRESET = {"zones": [{"type": "lcd", "p": [[658.0, 255.0], [1260.2, 255.0], [658.0, 352.4]], "cols": 20, "style": "amber", "bgAlpha": 1, "line2": "alternate"}, {"type": "leds", "ch": "L", "p": [[312.7, 373.6], [427.8, 373.6]], "n": 7, "size": 5, "color": "red", "dim": false}, {"type": "leds", "ch": "R", "p": [[1488.6, 373.6], [1604.6, 373.6]], "n": 7, "size": 5, "color": "red", "dim": false}, {"type": "needle", "ch": "L", "p": [[862.6, 493.1], [821.0, 449.7], [904.2, 449.7], [793.5, 418.7], [929.9, 496.7]], "color": "#141414", "width": 2.5, "clip": true, "cover": false}, {"type": "needle", "ch": "R", "p": [[1053.8, 493.1], [1012.3, 449.7], [1095.5, 449.7], [984.8, 418.7], [1122.9, 496.7]], "color": "#141414", "width": 2.5, "clip": true, "cover": false}, {"type": "eq", "p": [[819.2, 548.0], [1097.3, 548.0], [819.2, 650.7]], "bands": 10, "rows": 10, "color": "vu", "dim": false}, {"type": "speaker", "p": [[412.8, 726.0], [594.3, 726.0]], "amt": 1.5}, {"type": "speaker", "p": [[1501.9, 726.0], [1683.3, 726.0]], "amt": 1.5}, {"type": "tape", "p": [[756.1, 769.4], [850.2, 769.4], [707.1, 709.6], [897.3, 810.6]], "shell": "smoke", "label": "cream", "glass": 1, "spin": true}, {"type": "keys", "p": [[683.2, 902.2], [927.0, 902.2], [683.2, 954.6]], "n": 6, "play": 2, "pause": 6, "depth": 6}, {"type": "counter", "p": [[1154.5, 635], [1198, 635], [1154.5, 651.3]], "digits": 3, "mode": "seconds", "start": 0}, {"type": "fader", "p": [[685.1, 581.5], [706.2, 650.4], [741.3, 581.5]], "drag": true}, {"type": "switch", "p": [[526.2, 289.7], [545.2, 345.9], [586.6, 289.7]], "a": "repeat", "b": "shuffle"}, {"type": "switch", "p": [[685.1, 443.0], [705.5, 501.3], [742.0, 443.0]], "a": "lamp", "b": "night"}, {"type": "power", "p": [[1231.7, 566.7], [1242.6, 566.7]]}]};
 let zones = [], sel = -1, editing = false;
 
 function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -333,6 +335,8 @@ const DEF = {
   counter: () => ({ type: 'counter', p: [[900, 600], [960, 600], [900, 622]], digits: 3, mode: 'seconds', start: 0 }),
   keys:    () => ({ type: 'keys', p: [[840, 860], [1080, 860], [840, 910]], n: 6, play: 2, pause: 6, stop: 5, rew: 3, ff: 4, depth: 6 }),
   fader:   () => ({ type: 'fader', p: [[685.1, 581.5], [706.2, 650.4], [741.3, 581.5]], drag: true }),
+  switch:  () => ({ type: 'switch', p: [[526.2, 289.7], [545.2, 345.9], [586.6, 289.7]], a: 'repeat', b: 'shuffle' }),
+  power:   () => ({ type: 'power', p: [[1231.7, 566.7], [1242.6, 566.7]] }),
   tape:    () => ({ type: 'tape', p: [[910, 560], [1010, 560], [850, 500], [1070, 610]], shell: 'smoke', label: 'cream', glass: 1, spin: true })
 };
 const FIELDS = {
@@ -344,9 +348,11 @@ const FIELDS = {
   counter: [['digits', 'Digits', 'num', 1, 6], ['mode', 'Counts', 'sel', ['seconds', 'tape']], ['start', 'Start at', 'num', 0, 999999]],
   keys: [['n', 'Number of keys', 'num', 1, 12], ['play', 'PLAY key #', 'num', 1, 12], ['pause', 'PAUSE key # (0 = none)', 'num', 0, 12], ['stop', 'STOP key # (0 = none)', 'num', 0, 12], ['rew', 'REW key # (0 = none)', 'num', 0, 12], ['ff', 'F.FWD key # (0 = none)', 'num', 0, 12], ['depth', 'Press depth', 'num', 1, 20]],
   fader: [['drag', 'Fans can drag the knobs', 'chk']],
+  switch: [['a', 'Left switch', 'sel', ['repeat', 'shuffle', 'lamp', 'night', 'none']], ['b', 'Right switch', 'sel', ['repeat', 'shuffle', 'lamp', 'night', 'none']]],
+  power: [],
   tape: [['shell', 'Shell', 'sel', ['smoke', 'black', 'clear', 'white']], ['label', 'Label', 'sel', ['cream', 'white', 'orange', 'black']], ['glass', 'Window glass', 'rng', 0, 1.5], ['spin', 'Reels spin', 'chk']]
 };
-const NAMES = { leds: 'LED meter', needle: 'Needle meter', lcd: 'LCD', eq: 'EQ bars', speaker: 'Speaker pump', tape: 'Cassette', keys: 'Piano keys', counter: 'Tape counter', fader: 'Volume faders' };
+const NAMES = { leds: 'LED meter', needle: 'Needle meter', lcd: 'LCD', eq: 'EQ bars', speaker: 'Speaker pump', tape: 'Cassette', keys: 'Piano keys', counter: 'Tape counter', fader: 'Volume faders', switch: 'Switch pair', power: 'Power light' };
 const COLORS = { red: [255, 50, 30], green: [60, 255, 90], amber: [255, 170, 40], blue: [70, 150, 255] };
 function ledColor(mode, i, n) {
   if (mode !== 'vu') return COLORS[mode];
@@ -355,7 +361,7 @@ function ledColor(mode, i, n) {
 
 /* ================= persistence ================= */
 const noPriv = (k, v) => k.startsWith('_') ? undefined : v;
-function saveLocal() { try { localStorage.setItem('trmzbb.layout', JSON.stringify({ v: 5, zones, opts: readOpts() }, noPriv)); } catch (e) {} if (typeof SITE_API !== 'undefined' && SITE_API && !VIEWER) saveSite(); }
+function saveLocal() { try { localStorage.setItem('trmzbb.layout', JSON.stringify({ v: 6, zones, opts: readOpts() }, noPriv)); } catch (e) {} if (typeof SITE_API !== 'undefined' && SITE_API && !VIEWER) saveSite(); }
 function loadLocal() {
   let j = null; try { j = JSON.parse(localStorage.getItem('trmzbb.layout') || 'null'); } catch (e) {} if (j && j.zones && j.zones.length) {
     if (!j.v || j.v < 2) { if (!j.zones.some(z => z.type === 'tape')) j.zones.push(JSON.parse(JSON.stringify(PRESET.zones.find(z => z.type === 'tape')))); }
@@ -369,6 +375,7 @@ function readOpts() { const o = {}; ['Shake', 'Zoom', 'Pulse', 'Dust', 'Grain', 
 function applyLayout(j) {
   if (Array.isArray(j.zones)) zones = j.zones.filter(z => DEF[z.type]).map(z => Object.assign(DEF[z.type](), z));
   if (Array.isArray(j.zones) && (j.v || 0) < 5 && !zones.some(z => z.type === 'fader')) zones.push(DEF.fader()); // v5: volume faders
+  if (Array.isArray(j.zones) && (j.v || 0) < 6 && !zones.some(z => z.type === 'switch' || z.type === 'power')) PRESET.zones.filter(z => z.type === 'switch' || z.type === 'power').forEach(z => zones.push(JSON.parse(JSON.stringify(z)))); // v6: switches + power light
   if (j.opts) Object.keys(j.opts).forEach(k => { const el = $('opt' + k); if (!el) return; if (el.type === 'range') { el.value = j.opts[k]; $('frameVal').textContent = Math.round(j.opts[k] * 100) + '%'; } else el.checked = !!j.opts[k]; });
   sel = -1; buildPanel();
 }
@@ -442,6 +449,15 @@ function drawNeedle(g, z, d) {
   const a0 = Math.atan2(mn[1] - pv[1], mn[0] - pv[0]), a1 = Math.atan2(mx[1] - pv[1], mx[0] - pv[0]);
   let da = a1 - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
   const a = a0 + da * pos, len = Math.hypot(mn[0] - pv[0], mn[1] - pv[1]);
+  LAMP_A += ((LAMP ? 1 : 0) - LAMP_A) * 0.1;
+  if (LAMP_A > 0.01) { // warm backlight behind the meter face
+    const x0 = Math.min(c1[0], c2[0]), y0 = Math.min(c1[1], c2[1]), w = Math.abs(c2[0] - c1[0]), h = Math.abs(c2[1] - c1[1]), lv = d ? clamp(chLevel(d, z.ch), 0, 1) : 0;
+    g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.globalCompositeOperation = 'screen';
+    const gr = g.createRadialGradient(x0 + w / 2, y0 + h * 1.05, 0, x0 + w / 2, y0 + h * 1.05, Math.max(w, h) * 0.95);
+    const k = LAMP_A * (0.9 + 0.1 * lv);
+    gr.addColorStop(0, `rgba(255,170,70,${0.55 * k})`); gr.addColorStop(0.55, `rgba(255,140,50,${0.28 * k})`); gr.addColorStop(1, `rgba(255,120,40,${0.08 * k})`);
+    g.fillStyle = gr; g.fillRect(x0, y0, w, h); g.restore();
+  }
   g.save();
   if (z.clip) { g.beginPath(); g.rect(Math.min(c1[0], c2[0]), Math.min(c1[1], c2[1]), Math.abs(c2[0] - c1[0]), Math.abs(c2[1] - c1[1])); g.clip(); }
   const tx = pv[0] + Math.cos(a) * len, ty = pv[1] + Math.sin(a) * len;
@@ -463,7 +479,10 @@ function drawNeedle(g, z, d) {
   g.strokeStyle = z.color; g.lineWidth = z.width; g.beginPath(); g.moveTo(pv[0], pv[1]); g.lineTo(tx, ty); g.stroke();
   g.restore();
 }
+let LCD_FLASH = null;
+function lcdFlash(a, b) { LCD_FLASH = { a, b, until: performance.now() + 1600 }; }
 function lcdLines(z, t) {
+  if (LCD_FLASH && performance.now() < LCD_FLASH.until) { const c = z.cols | 0, ctr = x => { x = lcdText(x).slice(0, c); const l = Math.floor((c - x.length) / 2); return (' '.repeat(l) + x).padEnd(c, ' '); }; return [ctr(LCD_FLASH.a), ctr(LCD_FLASH.b)]; }
   const ti = lcdText($('title').value.trim() || (S.buf ? 'UNTITLED' : 'INSERT TAPE'));
   const ar = $('artist').value.trim();
   const by = lcdText(ar ? 'BY ' + ar : (S.buf ? '' : 'TRMZ OST'));
@@ -717,11 +736,13 @@ function faderPrep(z) {
     const c0 = Math.floor(pw * 0.2), c1 = Math.max(c0 + 1, Math.ceil(pw * 0.8)), rows = [];
     for (let y = 0; y < ph; y++) { let t = 0; for (let x = c0; x < c1; x++) { const i = (y * pw + x) * 4; t += data[i] + data[i + 1] + data[i + 2]; } rows.push(t / ((c1 - c0) * 3)); }
     const mx = Math.max(...rows), mn = Math.min(...rows); if (mx - mn < 20) continue; // no knob in this slot
-    const th = mn + (mx - mn) * 0.12, pk = rows.indexOf(mx); let a = pk, b = pk;
+    const med = rows.slice().sort((u, v) => u - v)[rows.length >> 1], th = Math.max(mn + (mx - mn) * 0.12, med * 2.2), pk = rows.indexOf(mx); let a = pk, b = pk;
     while (a > 0 && rows[a - 1] > th) a--; while (b < ph - 1 && rows[b + 1] > th) b++;
-    a = Math.max(0, a - Math.round(2 * K)); b = Math.min(ph - 1, b + Math.round(3 * K)); // a little margin + the cap's shadow
+    a = Math.max(0, a - Math.round(1 * K)); b = Math.min(ph - 1, b + Math.round(2 * K)); // a little margin + the cap's shadow
     const kh = b - a + 1;
-    const knob = document.createElement('canvas'); knob.width = pw; knob.height = kh; knob.getContext('2d').drawImage(BG, px, py + a, pw, kh, 0, 0, pw, kh);
+    const knob = document.createElement('canvas'); knob.width = pw; knob.height = kh; const kg = knob.getContext('2d'); kg.drawImage(BG, px, py + a, pw, kh, 0, 0, pw, kh);
+    { const fe = Math.min(kh / 4, 2 * K) / kh, mg = kg.createLinearGradient(0, 0, 0, kh); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(fe, '#000'); mg.addColorStop(1 - fe, '#000'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+      kg.globalCompositeOperation = 'destination-in'; kg.fillStyle = mg; kg.fillRect(0, 0, pw, kh); } // soft top/bottom edges
     const clean = document.createElement('canvas'); clean.width = pw; clean.height = ph; const cg = clean.getContext('2d'); cg.drawImage(BG, px, py, pw, ph, 0, 0, pw, ph);
     // patch the knob hole with empty slot taken from whichever side has more room (tiled if short)
     // fill the hole by blending the empty slot just above and just below it (the slot is the same all the way down, only the shading changes)
@@ -738,6 +759,52 @@ function drawFaders(g, z) {
   const tgt = faderTarget(); if (FADER_V === null || FD) FADER_V = tgt; else { FADER_V += (tgt - FADER_V) * 0.2; if (Math.abs(tgt - FADER_V) < 0.002) FADER_V = tgt; }
   for (const sl of c.slots) { g.drawImage(sl.clean, sl.x, sl.y, sl.w, sl.h); g.drawImage(sl.knob, sl.x, sl.y + (1 - FADER_V) * (sl.h - sl.kh), sl.w, sl.kh); }
 }
+/* ---- switch pairs (REPEAT / SHUFFLE / LAMP / NIGHT) and the power light ---- */
+const LIT = { lcd: 1, leds: 1, eq: 1, needle: 1, power: 1 };
+let LAMP = true, NIGHT = false, SHUFFLE = false, LAMP_A = 1, NIGHT_A = 0, SHUF = null;
+try { LAMP = localStorage.getItem('trmzbb.lamp') !== '0'; NIGHT = localStorage.getItem('trmzbb.night') === '1'; SHUFFLE = localStorage.getItem('trmzbb.shuffle') === '1'; } catch (e) {}
+LAMP_A = LAMP ? 1 : 0; NIGHT_A = NIGHT ? 1 : 0;
+const SWN = { repeat: 'REPEAT', shuffle: 'SHUFFLE', lamp: 'LAMP', night: 'NIGHT' };
+function swGet(n) { return n === 'repeat' ? REPEAT : n === 'shuffle' ? SHUFFLE : n === 'lamp' ? LAMP : n === 'night' ? NIGHT : null; }
+function swFlip(n) {
+  if (!SWN[n]) return;
+  const v = !swGet(n);
+  if (n === 'repeat') REPEAT = v; else if (n === 'shuffle') { SHUFFLE = v; SHUF = null; } else if (n === 'lamp') LAMP = v; else NIGHT = v;
+  try { localStorage.setItem('trmzbb.' + n, v ? '1' : '0'); } catch (e) {}
+  lcdFlash(SWN[n], v ? 'ON' : 'OFF'); updUI();
+}
+function drawSwitches(g, z) {
+  const c = faderPrep(z);
+  c.slots.forEach((sl, i) => {
+    const n = i ? z.b : z.a, on = swGet(n); if (on === null) return; // 'none' leaves the photo alone
+    const tgt = on ? 1 : 0; if (sl.v === undefined) sl.v = tgt; sl.v += (tgt - sl.v) * 0.35; if (Math.abs(tgt - sl.v) < 0.01) sl.v = tgt;
+    g.drawImage(sl.clean, sl.x, sl.y, sl.w, sl.h); g.drawImage(sl.knob, sl.x, sl.y + (1 - sl.v) * (sl.h - sl.kh), sl.w, sl.kh);
+  });
+}
+function switchAt(e) {
+  if (editing || S.exporting) return null;
+  const [lx, ly] = toLogical(e), [x, y] = toImage(lx, ly);
+  for (const z of zones) if (z.type === 'switch') { const s = faderSlotAt(z, x, y, 6); if (s) { const n = s.x === z.p[0][0] ? z.a : z.b; if (SWN[n]) return n; } }
+  return null;
+}
+function drawPower(g, z) {
+  const [c, e] = z.p, rad = Math.hypot(e[0] - c[0], e[1] - c[1]);
+  const paused = !S.playing && S.buf && S.offset > 0.05 && S.offset < S.buf.duration - 0.05;
+  const lv = S.playing ? 1 : paused ? (Math.floor(performance.now() / 600) % 2 ? 1 : 0.12) : 0;
+  z._l = (z._l || 0) + (lv - (z._l || 0)) * 0.3; const k = z._l; if (k < 0.01) return;
+  g.save(); g.globalCompositeOperation = 'screen';
+  let gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], rad * 3.2); gr.addColorStop(0, `rgba(255,40,20,${0.45 * k})`); gr.addColorStop(1, 'rgba(255,0,0,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], rad * 3.2, 0, 7); g.fill(); // halo
+  gr = g.createRadialGradient(c[0] - rad * .25, c[1] - rad * .3, 0, c[0], c[1], rad * .95); gr.addColorStop(0, `rgba(255,190,170,${0.95 * k})`); gr.addColorStop(0.35, `rgba(255,50,30,${0.9 * k})`); gr.addColorStop(1, `rgba(150,0,0,${0.55 * k})`);
+  g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], rad * .92, 0, 7); g.fill(); // lit lens
+  g.restore();
+}
+function powerAt(e) {
+  if (editing || S.exporting) return null;
+  const [lx, ly] = toLogical(e), [x, y] = toImage(lx, ly);
+  return zones.find(z => z.type === 'power' && Math.hypot(z.p[0][0] - x, z.p[0][1] - y) < Math.hypot(z.p[1][0] - z.p[0][0], z.p[1][1] - z.p[0][1]) + 4) || null;
+}
+function shuffleFrom(base, cur) { const a = base.filter(i => i !== cur); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return base.includes(cur) ? [cur, ...a] : a; }
 function faderSlotAt(z, x, y, pad) {
   const w = z.p[1][0] - z.p[0][0], h = z.p[1][1] - z.p[0][1];
   for (const q of [z.p[0], z.p[2]]) if (x > q[0] - pad && x < q[0] + w + pad && y > q[1] - pad && y < q[1] + h + pad) return { z, x: q[0], y: q[1], w, h };
@@ -763,6 +830,8 @@ function drawZone(g, z, d, t) {
   else if (z.type === 'keys') drawKeys(g, z);
   else if (z.type === 'counter') drawCounter(g, z, t);
   else if (z.type === 'fader') drawFaders(g, z);
+  else if (z.type === 'switch') drawSwitches(g, z);
+  else if (z.type === 'power') drawPower(g, z);
 }
 function drawHandles(g) {
   zones.forEach((z, i) => {
@@ -774,7 +843,8 @@ function drawHandles(g) {
     else if (z.type === 'needle') { g.moveTo(p[1][0], p[1][1]); g.lineTo(p[0][0], p[0][1]); g.lineTo(p[2][0], p[2][1]); g.rect(Math.min(p[3][0], p[4][0]), Math.min(p[3][1], p[4][1]), Math.abs(p[4][0] - p[3][0]), Math.abs(p[4][1] - p[3][1])); }
     else if (z.type === 'lcd' || z.type === 'eq' || z.type === 'keys' || z.type === 'counter') { const q = [p[0], p[1], [p[1][0] + p[2][0] - p[0][0], p[1][1] + p[2][1] - p[0][1]], p[2]]; g.moveTo(q[0][0], q[0][1]); q.forEach(v => g.lineTo(v[0], v[1])); g.closePath(); }
     else if (z.type === 'speaker') { g.arc(p[0][0], p[0][1], Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), 0, 7); }
-    else if (z.type === 'fader') { const w = p[1][0] - p[0][0], h = p[1][1] - p[0][1]; g.rect(p[0][0], p[0][1], w, h); g.rect(p[2][0], p[2][1], w, h); }
+    else if (z.type === 'power') { g.arc(p[0][0], p[0][1], Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]), 0, 7); }
+    else if (z.type === 'fader' || z.type === 'switch') { const w = p[1][0] - p[0][0], h = p[1][1] - p[0][1]; g.rect(p[0][0], p[0][1], w, h); g.rect(p[2][0], p[2][1], w, h); }
     else if (z.type === 'tape') { g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); g.rect(Math.min(p[2][0], p[3][0]), Math.min(p[2][1], p[3][1]), Math.abs(p[3][0] - p[2][0]), Math.abs(p[3][1] - p[2][1])); }
     g.stroke(); g.setLineDash([]);
     p.forEach((v, k) => { g.fillStyle = s ? '#ffb347' : '#ffffff'; g.strokeStyle = '#000'; g.beginPath(); g.arc(v[0], v[1], 8, 0, 7); g.fill(); g.stroke(); });
@@ -816,7 +886,10 @@ function render() {
   CAM = { zm, sx, sy };
   g.translate(W / 2 + sx, H / 2 + sy); g.scale(zm, zm); g.translate(-W / 2, -H / 2);
   g.drawImage(BG, 0, 0, W, H);
-  for (const z of zones) drawZone(g, z, d, t);
+  for (const z of zones) if (!LIT[z.type]) drawZone(g, z, d, t);   // the boombox body first…
+  NIGHT_A += ((NIGHT && !editing ? 1 : 0) - NIGHT_A) * 0.08; if (NIGHT_A < 0.002) NIGHT_A = 0;
+  if (NIGHT_A > 0) { g.fillStyle = `rgba(0,0,0,${0.62 * NIGHT_A})`; g.fillRect(-W, -H, W * 3, H * 3); } // …room lights off…
+  for (const z of zones) if (LIT[z.type]) drawZone(g, z, d, t);    // …then everything that glows
   if (editing) drawHandles(g);
   g.restore();
   drawRacks(g);
@@ -874,6 +947,7 @@ cv.addEventListener('pointerdown', e => {
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       return;
     } }
+  if (!editing && e.button === 0) { const sw = switchAt(e); if (sw) { showBar(); swFlip(sw); return; } if (powerAt(e)) { showBar(); $('tbPlay').click(); return; } }
   if (!editing) { const fs = e.button === 0 ? faderAt(e) : null; if (fs) { FD = fs; faderSet(e); try { cv.setPointerCapture(e.pointerId); } catch (err) {} return; } clickKeys(e); return; }
   const [x, y] = toLogical(e), hr = 14 * W / cv.getBoundingClientRect().width;
   for (let i = zones.length - 1; i >= 0; i--) {
@@ -882,7 +956,7 @@ cv.addEventListener('pointerdown', e => {
   }
   for (let i = zones.length - 1; i >= 0; i--) {
     const z = zones[i];
-    const hit = z.type === 'fader' ? !!faderSlotAt(z, x, y, 0) : z.type === 'tape' ? (x > Math.min(z.p[2][0], z.p[3][0]) && x < Math.max(z.p[2][0], z.p[3][0]) && y > Math.min(z.p[2][1], z.p[3][1]) && y < Math.max(z.p[2][1], z.p[3][1])) : (z.type === 'lcd' || z.type === 'eq' || z.type === 'keys' || z.type === 'counter') ? insideQuad(z, x, y) : z.type === 'speaker' ? Math.hypot(z.p[0][0] - x, z.p[0][1] - y) < Math.hypot(z.p[1][0] - z.p[0][0], z.p[1][1] - z.p[0][1]) : false;
+    const hit = (z.type === 'fader' || z.type === 'switch') ? !!faderSlotAt(z, x, y, 0) : z.type === 'power' ? Math.hypot(z.p[0][0] - x, z.p[0][1] - y) < Math.hypot(z.p[1][0] - z.p[0][0], z.p[1][1] - z.p[0][1]) : z.type === 'tape' ? (x > Math.min(z.p[2][0], z.p[3][0]) && x < Math.max(z.p[2][0], z.p[3][0]) && y > Math.min(z.p[2][1], z.p[3][1]) && y < Math.max(z.p[2][1], z.p[3][1])) : (z.type === 'lcd' || z.type === 'eq' || z.type === 'keys' || z.type === 'counter') ? insideQuad(z, x, y) : z.type === 'speaker' ? Math.hypot(z.p[0][0] - x, z.p[0][1] - y) < Math.hypot(z.p[1][0] - z.p[0][0], z.p[1][1] - z.p[0][1]) : false;
     if (hit) { drag = { i, k: -1, x, y }; sel = i; buildPanel(); cv.setPointerCapture(e.pointerId); return; }
   }
   sel = -1; buildPanel();
@@ -922,6 +996,8 @@ function buildPanel() {
   if (z.type === 'lcd' || z.type === 'eq') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: top-left · top-right · bottom-left (tilt them to match the photo\'s angle).</div>');
   if (z.type === 'counter') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: top-left · top-right · bottom-left of the digit window. "seconds" = elapsed seconds; "tape" = reel turns like a real deck.</div>');
   if (z.type === 'keys') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: top-left of first key · top-right of last key · bottom-left. PLAY stays down while playing; PAUSE + PLAY while paused.</div>');
+  if (z.type === 'switch') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: 1 top-left · 2 bottom-right of the LEFT switch slot (inside the frame) · 3 top-left of the RIGHT slot. Up = on. Fans click a switch to flip it.</div>');
+  if (z.type === 'power') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: center · edge of the round button. Red while playing, blinks while paused; clicking it plays/pauses.</div>');
   if (z.type === 'fader') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: 1 top-left · 2 bottom-right of the LEFT slot\'s travel area (inside the frame) · 3 top-left of the RIGHT slot. The photo knobs are found and moved automatically; both follow the volume.</div>');
   if (z.type === 'tape') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: 1–2 the two reel hubs (sets size &amp; tilt) · 3–4 deck window corners.</div>');
   if (z.type === 'leds') pr.insertAdjacentHTML('beforeend', '<div class="hint">Handles: first LED · last LED. Match LED count &amp; size to the photo.</div>');
@@ -998,7 +1074,7 @@ function adminFetch(url, o = {}) {
   return fetch(url, o);
 }
 function siteBody() {
-  return { v: 1, photo: SITE_PHOTO, layout: { v: 5, zones, opts: readOpts() },
+  return { v: 1, photo: SITE_PHOTO, layout: { v: 6, zones, opts: readOpts() },
     tapes: TAPES.map(t => ({ id: t.id, title: t.title, artist: t.artist || '', msg: t.msg || '', link: t.link || '', label: t.label, dur: t.dur || 0, download: t.download !== false, file: t.file || '' })) };
 }
 function saveSite() {
@@ -1112,7 +1188,7 @@ function onTrackEnd() {
     if (order.length > 1 || (order.length === 1 && p < 0)) {
       if (p < 0) loadTape(order[0], true);
       else if (p + 1 < order.length) loadTape(order[p + 1], true);
-      else if (REPEAT) loadTape(order[0], true);
+      else if (REPEAT) { if (SHUFFLE) { SHUF = shuffleFrom(rackList(), -1); if (SHUF[0] === curIndex() && SHUF.length > 1) SHUF.push(SHUF.shift()); } loadTape(playOrder()[0], true); }
     } else if (REPEAT) { S.offset = 0; play(); }
   }, 1800);
 }
@@ -1382,7 +1458,11 @@ function saveMy() { try { localStorage.setItem('trmzbb.my', JSON.stringify(MY));
 function isPortrait() { return innerHeight > innerWidth; }
 function compactMode() { return isPortrait() || innerWidth < 1000; }
 function myIdx() { return MY.map(id => TAPES.findIndex(t => t.id === id)).filter(i => i >= 0); }
-function playOrder() { return rackList(); }
+function playOrder() {
+  const base = rackList(); if (!SHUFFLE) return base;
+  if (!SHUF || SHUF.length !== base.length || base.some(i => !SHUF.includes(i))) SHUF = shuffleFrom(base, curIndex());
+  return SHUF;
+}
 function isBackKey(e) { return e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.keyCode === 461 || e.keyCode === 10009 || (e.key === 'Backspace' && !(e.target && e.target.tagName === 'INPUT')); }
 function openList(focusCur) {
   $('plist').classList.add('open'); renderList(); showBar();
@@ -1497,7 +1577,9 @@ cv.addEventListener('pointermove', e => {
   const [lx, ly] = toLogical(e), sl = slotAt(lx, ly);
   const RL = rackList().length; HOVER = sl && (VIEWER ? sl.p < RL : sl.p <= RL) ? sl.p : -1;
   ICON_HOVER = iconAt(lx, ly, sl);
-  if (!editing && !(RD && RD.moved) && !FD) cv.style.cursor = (HOVER >= 0 || keyAt(e) || (inRack(lx, ly) && !sl)) ? 'pointer' : faderAt(e) ? 'ns-resize' : '';
+  if (!editing && !(RD && RD.moved) && !FD) { const sw = editing ? null : switchAt(e), pw = !sw && !editing && powerAt(e);
+    cv.style.cursor = (HOVER >= 0 || keyAt(e) || (inRack(lx, ly) && !sl) || sw || pw) ? 'pointer' : faderAt(e) ? 'ns-resize' : '';
+    const tip = sw ? SWN[sw] + ': ' + (swGet(sw) ? 'on' : 'off') + ' (click to switch)' : pw ? (S.playing ? 'Pause' : 'Play') : ''; if (cv.title !== tip) cv.title = tip; }
 });
 cv.addEventListener('pointerleave', () => { HOVER = -1; ICON_HOVER = null; });
 cv.addEventListener('pointermove', e => {
@@ -1558,7 +1640,7 @@ $('tbPlay').onclick = () => { if (!S.buf) { const o = playOrder(); if (o.length)
 $('tbPause').onclick = () => S.playing ? pause() : play();
 $('tbStop').onclick = stopTape;
 $('tbFwd').onclick = () => nudge(10);
-$('tbRepeat').onclick = () => { REPEAT = !REPEAT; try { localStorage.setItem('trmzbb.repeat', REPEAT ? '1' : '0'); } catch (e) {} updUI(); };
+$('tbRepeat').onclick = () => swFlip('repeat');
 $('tbStore').onclick = () => { location.href = 'https://video.trmz.app/'; };
 $('tbFs').onclick = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : goFullscreen();
 
@@ -1758,6 +1840,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && (e.target.type === 'text' || e.target.type === 'number')) return;
   if (e.target.id === 'tbVolR' && /^Arrow|^Page|^Home$|^End$/.test(e.key)) { showBar(); return; } // let the slider use the arrows
   if ((e.key === 'm' || e.key === 'M') && !editing && !e.ctrlKey && !e.metaKey) { toggleMute(); showBar(); }
+  if ((e.key === 's' || e.key === 'S') && !editing && !e.ctrlKey && !e.metaKey && VIEWER) { swFlip('shuffle'); showBar(); }
   const ae = document.activeElement, inList = ae && ae.closest && ae.closest('#plist');
   if (inList && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     e.preventDefault(); showBar();
