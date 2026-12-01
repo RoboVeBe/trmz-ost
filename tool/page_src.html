@@ -1119,7 +1119,7 @@ function updCredit() {
   if (t.link) { el.href = t.link; el.classList.add('has'); el.title = 'Open ' + (t.artist || 'the creator') + ' on YouTube'; }
   else { el.removeAttribute('href'); el.classList.remove('has'); el.title = ''; }
 }
-const ALLOW_DL = false; // fan downloads switched off (set true to bring the download buttons back)
+const ALLOW_DL = true; // fan downloads on (set false to hide every download button)
 function viewerIcons(t) { const k = []; if (t && t.link) k.push('yt'); if (t && ALLOW_DL && SITE_API && t.download !== false && t.src) k.push('dl'); if (k.length === 1 && k[0] === 'yt') return ['yt']; return k; }
 function downloadTape(t) {
   const a = document.createElement('a'); a.href = t.src + '?dl=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove();

@@ -70,7 +70,7 @@ async function auth(req, env) {
 }
 
 // ---------- handlers ----------
-const ALLOW_DL = false; // fan downloads switched off
+const ALLOW_DL = true; // fan downloads on (per-tape switch in the admin edit dialog still applies)
 async function serveAudio(req, env, id, url) {
   if (!ID_RE.test(id)) return new Response('Not found', { status: 404 });
   let dlName = null;
