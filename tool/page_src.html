@@ -1120,7 +1120,9 @@ function updCredit() {
   else { el.removeAttribute('href'); el.classList.remove('has'); el.title = ''; }
 }
 const ALLOW_DL = true; // fan downloads on (set false to hide every download button)
-function viewerIcons(t) { const k = []; if (t && t.link) k.push('yt'); if (t && ALLOW_DL && SITE_API && t.download !== false && t.src) k.push('dl'); if (k.length === 1 && k[0] === 'yt') return ['yt']; return k; }
+const ALL_DL = true;   // every song downloadable, ignoring each tape's 'stream only' setting (set false to use it again)
+function dlOk(t) { return !!(t && ALLOW_DL && SITE_API && t.src && (ALL_DL || t.download !== false)); }
+function viewerIcons(t) { const k = []; if (t && t.link) k.push('yt'); if (dlOk(t)) k.push('dl'); if (k.length === 1 && k[0] === 'yt') return ['yt']; return k; }
 function downloadTape(t) {
   const a = document.createElement('a'); a.href = t.src + '?dl=1'; a.download = ''; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -1392,7 +1394,7 @@ function openTapeDialog(i, confirmDelete) {
   const t = TAPES[i]; if (!t) return;
   dlgIdx = i; dlgLabel = t.label || 'cream';
   $('tdTitle').value = t.title || ''; $('tdArtist').value = t.artist || ''; $('tdMsg').value = t.msg || ''; $('tdLink').value = t.link || '';
-  $('tdDlRow').style.display = ALLOW_DL && SITE_API ? 'block' : 'none'; $('tdDl').checked = t.download !== false;
+  $('tdDlRow').style.display = ALLOW_DL && !ALL_DL && SITE_API ? 'block' : 'none'; $('tdDl').checked = t.download !== false;
   document.querySelectorAll('#tdlg [data-dc]').forEach(el => el.classList.toggle('on', el.dataset.dc === dlgLabel));
   showDlgPart(confirmDelete ? 'confirm' : 'form');
   $('tdlg').classList.add('open');
@@ -1488,7 +1490,7 @@ function renderList() {
     row.innerHTML = '<span class="plDrag" title="Drag to reorder">≡</span>' +
       `<span class="plLab" style="background:${L[0]};border-left:6px solid ${L[1]}"></span><span class="plTxt"><b></b><small></small></span><span class="plDur"></span>` +
       (t.link ? '<button class="plBtn plYt" tabindex="-1" title="Creator on YouTube">▶</button>' : '') +
-      (ALLOW_DL && SITE_API && t.download !== false && t.src ? '<button class="plBtn plDl" tabindex="-1" title="Download">⬇</button>' : '');
+      (dlOk(t) ? '<button class="plBtn plDl" tabindex="-1" title="Download">⬇</button>' : '');
     row.querySelector('b').textContent = t.title || t.file || 'Untitled';
     row.querySelector('small').textContent = t.artist ? 'by ' + t.artist : '';
     row.querySelector('.plDur').textContent = t.dur ? fmt(t.dur) : '';
